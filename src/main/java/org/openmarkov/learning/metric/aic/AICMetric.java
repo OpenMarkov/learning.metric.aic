@@ -4,6 +4,7 @@ import org.openmarkov.core.action.AddLinkEdit;
 import org.openmarkov.core.action.InvertLinkEdit;
 import org.openmarkov.core.action.RemoveLinkEdit;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
+import org.openmarkov.core.learning.metric.annotation.MetricType;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -16,6 +17,7 @@ import org.openmarkov.learning.metric.entropy.EntropyMetric;
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0 */
+@MetricType(name = "AIC")
 public class AICMetric extends EntropyMetric {
     
     //Constructor
