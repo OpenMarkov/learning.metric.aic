@@ -1,14 +1,16 @@
 package org.openmarkov.learning.metric.aic;
 
+import java.util.HashMap;
+
 import org.openmarkov.core.action.AddLinkEdit;
 import org.openmarkov.core.action.InvertLinkEdit;
 import org.openmarkov.core.action.RemoveLinkEdit;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
-import org.openmarkov.core.learning.metric.annotation.MetricType;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.learning.algorithm.scoreAndSearch.metric.annotation.MetricType;
 import org.openmarkov.learning.metric.entropy.EntropyMetric;
 
 /** This class implements the AIC metric.
@@ -20,6 +22,12 @@ import org.openmarkov.learning.metric.entropy.EntropyMetric;
 @MetricType(name = "AIC")
 public class AICMetric extends EntropyMetric {
     
+    //Members
+    /** HashMap with the dimension of each node. (We do not want to
+     * recalculate the dimension of all the nodes of the net every time
+     * we make an edition)*/
+    protected HashMap<String, Double> nodesDimensions;    
+    
     //Constructor
     /**
      * After constructing the metric, we evaluate the given net.
@@ -30,6 +38,8 @@ public class AICMetric extends EntropyMetric {
     public AICMetric(ProbNet probNet, int[][] cases) 
             throws NotEnoughMemoryException {
         super(probNet, cases);
+        nodesDimensions = new HashMap<String, Double>();
+        calculateDimension ();   
     }
 
     /**
@@ -38,8 +48,8 @@ public class AICMetric extends EntropyMetric {
      * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
-    public double score() throws NotEnoughMemoryException {
-        return calculateEntropy() - calculateDimension();
+    public double score() {
+        return super.score() - calculateDimension();
     }
     
     /**
@@ -55,23 +65,13 @@ public class AICMetric extends EntropyMetric {
      * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
-    protected double score(AddLinkEdit edition, boolean change) 
-            throws NotEnoughMemoryException {
+    protected double score(AddLinkEdit edition, boolean change) {
         
         ProbNode destinationNode = probNet.getProbNode(
                 edition.getVariable2());
-        ProbNode originNode = probNet.getProbNode(edition.getVariable1());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
         double newNodeDimension;
-        double lastNodeEntropy;
-        double newNodeEntropy;
-        
-        /* To calculate the new entropy, we subtract the last entropy of
-         * the destination node and sum the new entropy of this node*/
-        lastNodeEntropy= nodesEntropies.get(
-                ((ProbNode) destinationNode).getName());
-        newNodeEntropy = nodeEntropy(destinationNode, originNode,false); 
         
         /* To calculate the dimension, we subtract the last dimension
          * of the destination node and sum the new dimension of this node*/
@@ -85,14 +85,11 @@ public class AICMetric extends EntropyMetric {
          * and store the node dimension and entropy to avoid repeating the
          * calculations */
         if (change == true){
-            nodesEntropies.put(destinationNode.getName(), 
-                    new Double(newNodeEntropy));
             nodesDimensions.put(destinationNode.getName(), 
                     new Double(newNodeDimension));
         }
         
-        return (newNodeEntropy - newNodeDimension)
-        		- (lastNodeEntropy - lastNodeDimension);
+        return super.score(edition, change) - (newNodeDimension - lastNodeDimension);
     }
     
     /**
@@ -108,23 +105,13 @@ public class AICMetric extends EntropyMetric {
      * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
-    protected double score(RemoveLinkEdit edition, boolean change) 
-            throws NotEnoughMemoryException {
+    protected double score(RemoveLinkEdit edition, boolean change)  {
         
         ProbNode destinationNode = probNet.getProbNode(
                 edition.getVariable2());
-        ProbNode originNode = probNet.getProbNode(edition.getVariable1());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
         double newNodeDimension;
-        double lastNodeEntropy;
-        double newNodeEntropy;
-
-        /* To calculate the new entropy, we subtract the last entropy of
-         * the destination node and sum the new entropy of this node*/
-        lastNodeEntropy = nodesEntropies.get(destinationNode.getName());
-        newNodeEntropy = nodeEntropyRemovedLink(destinationNode, originNode,
-                false);
         
         /* To calculate the dimension, we subtract the last dimension
          * of the destination node and sum the new dimension of this node*/
@@ -134,13 +121,11 @@ public class AICMetric extends EntropyMetric {
         
         /*If change is true it's because we have to update the probNet values*/
         if (change){
-            nodesEntropies.put(destinationNode.getName(), 
-                    new Double(newNodeEntropy));
-            nodesDimensions.put(destinationNode.getName(), 
-                    new Double(newNodeDimension));
+            nodesDimensions.put (destinationNode.getName (),
+                                 new Double (newNodeDimension));
         }
         
-        return (newNodeEntropy - newNodeDimension) - (lastNodeEntropy - lastNodeDimension);
+        return super.score(edition, change) - (newNodeDimension - lastNodeDimension);
     }
     
     /**
@@ -156,62 +141,39 @@ public class AICMetric extends EntropyMetric {
      * @throws NotEnoughMemoryException
      */
     @Override
-    protected double score(InvertLinkEdit edition, boolean change) 
-            throws NotEnoughMemoryException {
+    protected double score(InvertLinkEdit edition, boolean change) {
         
-        ProbNode initialDestinationNode = probNet.getProbNode(
-                edition.getVariable2());
+        ProbNode initialDestinationNode = probNet.getProbNode (edition.getVariable2 ());
         ProbNode initialOriginNode = probNet.getProbNode(edition.getVariable1());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
         double newNodeDimension;
-        double lastNodeEntropy;
-        double newNodeEntropy;
         double result;
 
-        /* We do the calculations for the original destination node*/
-        lastNodeEntropy = nodesEntropies.get(
-                ((ProbNode) initialDestinationNode).getName());
-        newNodeEntropy = nodeEntropyRemovedLink(initialDestinationNode,
-        		initialOriginNode, false);
-
-        lastNodeDimension = nodesDimensions.get(
-                ((ProbNode) initialDestinationNode).getName());
-        newNodeDimension = lastNodeDimension / ((edition.
-                getVariable1()).getNumStates());
-
+        lastNodeDimension = nodesDimensions.get (((ProbNode) initialDestinationNode).getName ());
+        newNodeDimension = lastNodeDimension
+                           / ((edition.getVariable1 ()).getNumStates ());
+        
         /*If change is true it's because we have to update the probNet values*/
         if (change) {
-            nodesEntropies.put(initialDestinationNode.getName(),
-                    new Double(newNodeEntropy));
             nodesDimensions.put(initialDestinationNode.getName(), 
                     new Double(newNodeDimension));
         }
         
-        result = (newNodeEntropy - newNodeDimension) - (lastNodeEntropy - lastNodeDimension);
+        result = super.score (edition, change) - (newNodeDimension - lastNodeDimension);
         
-        /* We do the calculations for the final destination node*/
-        lastNodeEntropy = nodesEntropies.get(((ProbNode) initialOriginNode).getName());
-        newNodeEntropy = nodeEntropy(initialOriginNode, initialDestinationNode,
-        		false); 
-        
-        lastNodeDimension = nodesDimensions.get(
-                ((ProbNode) initialOriginNode).getName());
-        
-        newNodeDimension = ((edition.getVariable1().
-            getNumStates()) * lastNodeDimension);
+        lastNodeDimension = nodesDimensions.get (((ProbNode) initialOriginNode).getName ());
+        newNodeDimension = ((edition.getVariable1 ().getNumStates ()) * lastNodeDimension);
         
         /*If change is true it's because we have to update the probNet values
          * and store the node dimension and entropy to avoid repeating the
          * calculations */
         if (change) {
-            nodesEntropies.put(initialOriginNode.getName(), 
-                    new Double(newNodeEntropy));
             nodesDimensions.put(initialOriginNode.getName(), 
                     new Double(newNodeDimension));
         }
         
-        result += (newNodeEntropy - newNodeDimension) - (lastNodeEntropy - lastNodeDimension);
+        result -= newNodeDimension - lastNodeDimension;
         return result;
     }
 

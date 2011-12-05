@@ -52,7 +52,7 @@ public class AICMetricTest {
 
 	@Test
 	public void testScores() {
-		double score = metric.getScore();
+		double score = metric.score();
 		assertEquals(score, -3987.22537135, maxError);
 	}
 
