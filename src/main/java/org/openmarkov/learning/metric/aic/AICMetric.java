@@ -35,12 +35,20 @@ public class AICMetric extends EntropyMetric {
      * @param cases <code>double[][]</code> database cases.
      * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
-    public AICMetric(ProbNet probNet, int[][] cases) 
+    public AICMetric() 
             throws NotEnoughMemoryException {
-        super(probNet, cases);
+        super();
         nodesDimensions = new HashMap<String, Double>();
-        calculateDimension ();   
     }
+    
+    @Override
+    public void init (ProbNet probNet, int[][] cases)
+    {
+        super.init (probNet, cases);
+        calculateDimension ();
+    }
+
+
 
     /**
      * Scores the associated network.

@@ -42,7 +42,8 @@ public class AICMetricTest {
         	variableIndex.add(new Integer(i));
         }
         
-        metric = new AICMetric(probNet, database.getCases());
+        metric = new AICMetric();
+        metric.init (probNet, database.getCases());
         
         if (pNESupport == null) {
             this.pNESupport = new PNESupport(probNet, false);
