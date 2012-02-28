@@ -54,10 +54,7 @@ public class AICMetricTest {
         metric = new AICMetric();
         metric.init (probNet, database.getCases());
         
-        if (pNESupport == null) {
-            this.pNESupport = new PNESupport(probNet, false);
-        }
-        pNESupport.addUndoableEditListener(metric);
+        probNet.getPNESupport ().addUndoableEditListener(metric);
 	}
 
 	@Test
