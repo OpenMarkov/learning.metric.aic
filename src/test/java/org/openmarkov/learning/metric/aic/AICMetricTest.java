@@ -33,8 +33,6 @@ public class AICMetricTest {
 	
 	AICMetric metric;
 	
-	private PNESupport pNESupport;
-	
 	private String dbFilename = "/learnTestDataBase.dbc";
 	
 	private final double maxError = 1E-6;
@@ -53,8 +51,6 @@ public class AICMetricTest {
         
         metric = new AICMetric();
         metric.init (probNet, database.getCases());
-        
-        probNet.getPNESupport ().addUndoableEditListener(metric);
 	}
 
 	@Test
@@ -77,8 +73,7 @@ public class AICMetricTest {
 		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet,
 				probNet.getVariable("E"), probNet.getVariable("D"), true);
 
-		pNESupport.announceEdit(auxiliarEdition);
-        pNESupport.doEdit(auxiliarEdition);
+		probNet.doEdit(auxiliarEdition);
         
 		InvertLinkEdit edition = new InvertLinkEdit(probNet, 
 				probNet.getVariable("E"), probNet.getVariable("D"), true);
@@ -91,8 +86,7 @@ public class AICMetricTest {
 		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet, 
 				probNet.getVariable("D"), probNet.getVariable("E"), true);
 		
-		pNESupport.announceEdit(auxiliarEdition);
-        pNESupport.doEdit(auxiliarEdition);
+		probNet.doEdit(auxiliarEdition);
         
 		RemoveLinkEdit edition = new RemoveLinkEdit(probNet, 
 				probNet.getVariable("D"), probNet.getVariable("E"), true);
