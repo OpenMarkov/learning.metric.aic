@@ -18,7 +18,6 @@ import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
-import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.learning.algorithm.scoreAndSearch.metric.annotation.MetricType;
 import org.openmarkov.learning.metric.entropy.EntropyMetric;
 
@@ -214,7 +213,7 @@ public class AICMetric extends EntropyMetric {
      * its number of states and the number of possible configurations
      * of its parents.
      * @param node <code>ProbNode</code> whose dimension we want to calculate.
-     * @param change <code>boolean</code> indicates wheter the edition is 
+     * @param change <code>boolean</code> indicates whether the edition is 
      * definitive (UndoableEditHappend called this method) or not.
      * @return double dimension of this node
      */
@@ -226,9 +225,14 @@ public class AICMetric extends EntropyMetric {
         if (node.getNode().getNumParents() == 0) {
             parentsConfigurations = 1;
         } else {
-            for (Node parent : node.getNode().getParents()) {
-                    parentsConfigurations *= ((Variable) 
-                            parent.getObject()).getNumStates();
+            try
+            {
+                for (Node parent : node.getNode().getParents()) {
+                    parentsConfigurations *= ((ProbNode) parent.getObject ()).getVariable ().getNumStates ();
+                }
+            }catch(ClassCastException e)
+            {
+                e.printStackTrace ();
             }
         }
 
