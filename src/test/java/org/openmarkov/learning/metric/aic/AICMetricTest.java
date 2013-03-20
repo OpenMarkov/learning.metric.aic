@@ -59,7 +59,7 @@ public class AICMetricTest {
 
 	@Test
 	public void testScores() {
-		double score = metric.score();
+		double score = metric.getScore();
 		assertEquals(score, -3987.22537135, maxError);
 	}
 
@@ -67,7 +67,7 @@ public class AICMetricTest {
 	public void testScoreLinkAdded() throws ProbNodeNotFoundException {
 		AddLinkEdit edition = new AddLinkEdit(probNet, 
 				probNet.getVariable("E"), probNet.getVariable("D"), true);
-		double score = metric.score(edition);
+		double score = metric.getScore(edition);
 		assertEquals(score, 259.68843349, maxError);
 	}
 
@@ -80,7 +80,7 @@ public class AICMetricTest {
         
 		InvertLinkEdit edition = new InvertLinkEdit(probNet, 
 				probNet.getVariable("E"), probNet.getVariable("D"), true);
-		double score = metric.score(edition);
+		double score = metric.getScore(edition);
 		assertEquals(score, 1.1368683e-13, maxError);
 	}
 	
@@ -93,7 +93,7 @@ public class AICMetricTest {
         
 		RemoveLinkEdit edition = new RemoveLinkEdit(probNet, 
 				probNet.getVariable("D"), probNet.getVariable("E"), true);
-		double score = metric.score(edition);
+		double score = metric.getScore(edition);
 		assertEquals(score, -259.68843349, maxError);
 	}
 }

@@ -62,8 +62,8 @@ public class AICMetric extends EntropyMetric {
      * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
-    public double score() {
-        return super.score() - calculateDimension();
+    public double getScore() {
+        return super.getScore() - calculateDimension();
     }
     
     /**
