@@ -14,6 +14,7 @@ import java.util.HashMap;
 import org.openmarkov.core.action.AddLinkEdit;
 import org.openmarkov.core.action.InvertLinkEdit;
 import org.openmarkov.core.action.RemoveLinkEdit;
+import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -48,9 +49,9 @@ public class AICMetric extends EntropyMetric {
     }
     
     @Override
-    public void init (ProbNet probNet, int[][] cases)
+    public void init (ProbNet probNet, CaseDatabase caseDatabase)
     {
-        super.init (probNet, cases);
+        super.init (probNet, caseDatabase);
         calculateDimension ();
     }
 

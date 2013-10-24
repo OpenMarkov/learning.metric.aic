@@ -54,7 +54,7 @@ public class AICMetricTest {
         }
         
         metric = new AICMetric();
-        metric.init (probNet, database.getCases());
+        metric.init (probNet, database);
 	}
 
 	@Test
