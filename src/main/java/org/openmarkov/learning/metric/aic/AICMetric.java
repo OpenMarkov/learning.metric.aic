@@ -15,9 +15,8 @@ import org.openmarkov.core.action.AddLinkEdit;
 import org.openmarkov.core.action.InvertLinkEdit;
 import org.openmarkov.core.action.RemoveLinkEdit;
 import org.openmarkov.core.io.database.CaseDatabase;
-import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.learning.algorithm.scoreAndSearch.metric.annotation.MetricType;
 import org.openmarkov.learning.metric.entropy.EntropyMetric;
 
@@ -82,7 +81,7 @@ public class AICMetric extends EntropyMetric {
     @Override
     protected double score(AddLinkEdit edition, boolean change) {
         
-        ProbNode destinationNode = probNet.getProbNode(
+        Node destinationNode = probNet.getNode(
                 edition.getVariable2());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
@@ -91,7 +90,7 @@ public class AICMetric extends EntropyMetric {
         /* To calculate the dimension, we subtract the last dimension
          * of the destination node and sum the new dimension of this node*/
         lastNodeDimension = nodesDimensions.get(
-                ((ProbNode) destinationNode).getName());
+                ((Node) destinationNode).getName());
         
         newNodeDimension = ((edition.getVariable1().
             getNumStates()) * lastNodeDimension);
@@ -122,7 +121,7 @@ public class AICMetric extends EntropyMetric {
     @Override
     protected double score(RemoveLinkEdit edition, boolean change)  {
         
-        ProbNode destinationNode = probNet.getProbNode(
+        Node destinationNode = probNet.getNode(
                 edition.getVariable2());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
@@ -158,14 +157,14 @@ public class AICMetric extends EntropyMetric {
     @Override
     protected double score(InvertLinkEdit edition, boolean change) {
         
-        ProbNode initialDestinationNode = probNet.getProbNode (edition.getVariable2 ());
-        ProbNode initialOriginNode = probNet.getProbNode(edition.getVariable1());
+        Node initialDestinationNode = probNet.getNode (edition.getVariable2 ());
+        Node initialOriginNode = probNet.getNode(edition.getVariable1());
         /* dimension of the node without adding the link */
         double lastNodeDimension;
         double newNodeDimension;
         double result;
 
-        lastNodeDimension = nodesDimensions.get (((ProbNode) initialDestinationNode).getName ());
+        lastNodeDimension = nodesDimensions.get (((Node) initialDestinationNode).getName ());
         newNodeDimension = lastNodeDimension
                            / ((edition.getVariable1 ()).getNumStates ());
         
@@ -177,7 +176,7 @@ public class AICMetric extends EntropyMetric {
         
         result = super.score (edition, change) - (newNodeDimension - lastNodeDimension);
         
-        lastNodeDimension = nodesDimensions.get (((ProbNode) initialOriginNode).getName ());
+        lastNodeDimension = nodesDimensions.get (((Node) initialOriginNode).getName ());
         newNodeDimension = ((edition.getVariable1 ().getNumStates ()) * lastNodeDimension);
         
         /*If change is true it's because we have to update the probNet values
@@ -201,7 +200,7 @@ public class AICMetric extends EntropyMetric {
     protected double calculateDimension() {
         double newDimension = 0;
         
-        for (ProbNode node : probNet.getProbNodes()) {
+        for (Node node : probNet.getNodes()) {
             newDimension += nodeDimension(node, true);
         }         
         return newDimension;
@@ -216,18 +215,18 @@ public class AICMetric extends EntropyMetric {
      * definitive (UndoableEditHappend called this method) or not.
      * @return double dimension of this node
      */
-    protected double nodeDimension(ProbNode node, boolean change) {
+    protected double nodeDimension(Node node, boolean change) {
         int numStates = node.getVariable().getNumStates(); 
         int parentsConfigurations = 1;  
         double nodeDimension = 0;
 
-        if (node.getNode().getNumParents() == 0) {
+        if (node.getNumParents() == 0) {
             parentsConfigurations = 1;
         } else {
             try
             {
-                for (Node parent : node.getNode().getParents()) {
-                    parentsConfigurations *= ((ProbNode) parent.getObject ()).getVariable ().getNumStates ();
+                for (Node parent : node.getParents()) {
+                    parentsConfigurations *= parent.getVariable ().getNumStates ();
                 }
             }catch(ClassCastException e)
             {
