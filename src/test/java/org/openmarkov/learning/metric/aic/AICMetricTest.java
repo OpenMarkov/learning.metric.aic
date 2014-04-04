@@ -19,7 +19,7 @@ import org.junit.Test;
 import org.openmarkov.core.action.AddLinkEdit;
 import org.openmarkov.core.action.InvertLinkEdit;
 import org.openmarkov.core.action.RemoveLinkEdit;
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -64,7 +64,7 @@ public class AICMetricTest {
 	}
 
 	@Test
-	public void testScoreLinkAdded() throws ProbNodeNotFoundException {
+	public void testScoreLinkAdded() throws NodeNotFoundException {
 		AddLinkEdit edition = new AddLinkEdit(probNet, 
 				probNet.getVariable("E"), probNet.getVariable("D"), true);
 		double score = metric.getScore(edition);

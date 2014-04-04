@@ -210,7 +210,7 @@ public class AICMetric extends EntropyMetric {
      * Calculates the dimension of the given node as the product of
      * its number of states and the number of possible configurations
      * of its parents.
-     * @param node <code>ProbNode</code> whose dimension we want to calculate.
+     * @param node <code>Node</code> whose dimension we want to calculate.
      * @param change <code>boolean</code> indicates whether the edition is 
      * definitive (UndoableEditHappend called this method) or not.
      * @return double dimension of this node
