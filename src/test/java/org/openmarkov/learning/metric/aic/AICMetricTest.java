@@ -7,11 +7,6 @@
 
 package org.openmarkov.learning.metric.aic;
 
-
-import static org.junit.Assert.assertEquals;
-
-import java.util.ArrayList;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.action.AddLinkEdit;
@@ -24,73 +19,64 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.io.database.elvira.ElviraDataBaseIO;
 
+import java.util.ArrayList;
+
+import static org.junit.Assert.assertEquals;
 
 public class AICMetricTest {
-	
-	ProbNet probNet;
-	
-	AICMetric metric;
-	
-	private String dbFilename = "/learnTestDataBase.dbc";
-	
-	private final double maxError = 1E-6;
-	
-	@Before
-	public void setUp() throws Exception {
-		
-		ElviraDataBaseIO databaseIO = new ElviraDataBaseIO ();
-		CaseDatabase database = databaseIO.load(getClass().getResource (dbFilename).getFile ());
-        probNet = new ProbNet ();
-        for(Variable variable: database.getVariables ())
-        {
-            probNet.addNode (variable, NodeType.CHANCE);
-        }
 
-        ArrayList<Integer> variableIndex = new ArrayList<Integer>();
-        for (int i = 0; i < probNet.getNumNodes(); i++){
-        	variableIndex.add(new Integer(i));
-        }
-        
-        metric = new AICMetric();
-        metric.init (probNet, database);
+	private final double maxError = 1E-6;
+	ProbNet probNet;
+	AICMetric metric;
+	private String dbFilename = "/learnTestDataBase.dbc";
+
+	@Before public void setUp() throws Exception {
+
+		ElviraDataBaseIO databaseIO = new ElviraDataBaseIO();
+		CaseDatabase database = databaseIO.load(getClass().getResource(dbFilename).getFile());
+		probNet = new ProbNet();
+		for (Variable variable : database.getVariables()) {
+			probNet.addNode(variable, NodeType.CHANCE);
+		}
+
+		ArrayList<Integer> variableIndex = new ArrayList<Integer>();
+		for (int i = 0; i < probNet.getNumNodes(); i++) {
+			variableIndex.add(new Integer(i));
+		}
+
+		metric = new AICMetric();
+		metric.init(probNet, database);
 	}
 
-	@Test
-	public void testScores() {
+	@Test public void testScores() {
 		double score = metric.getScore();
 		assertEquals(score, -3987.22537135, maxError);
 	}
 
-	@Test
-	public void testScoreLinkAdded() throws NodeNotFoundException {
-		AddLinkEdit edition = new AddLinkEdit(probNet, 
-				probNet.getVariable("E"), probNet.getVariable("D"), true);
+	@Test public void testScoreLinkAdded() throws NodeNotFoundException {
+		AddLinkEdit edition = new AddLinkEdit(probNet, probNet.getVariable("E"), probNet.getVariable("D"), true);
 		double score = metric.getScore(edition);
 		assertEquals(score, 259.68843349, maxError);
 	}
 
-	@Test
-	public void testScoreLinkInverted() throws Exception {
-		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet,
-				probNet.getVariable("E"), probNet.getVariable("D"), true);
+	@Test public void testScoreLinkInverted() throws Exception {
+		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet, probNet.getVariable("E"), probNet.getVariable("D"),
+				true);
 
 		probNet.doEdit(auxiliarEdition);
-        
-		InvertLinkEdit edition = new InvertLinkEdit(probNet, 
-				probNet.getVariable("E"), probNet.getVariable("D"), true);
+
+		InvertLinkEdit edition = new InvertLinkEdit(probNet, probNet.getVariable("E"), probNet.getVariable("D"), true);
 		double score = metric.getScore(edition);
 		assertEquals(score, 1.1368683e-13, maxError);
 	}
-	
-	@Test
-	public void testScoreLinkRemoved() throws Exception {
-		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet, 
-				probNet.getVariable("D"), probNet.getVariable("E"), true);
-		
+
+	@Test public void testScoreLinkRemoved() throws Exception {
+		AddLinkEdit auxiliarEdition = new AddLinkEdit(probNet, probNet.getVariable("D"), probNet.getVariable("E"),
+				true);
+
 		probNet.doEdit(auxiliarEdition);
-        
-		RemoveLinkEdit edition = new RemoveLinkEdit(probNet, 
-				probNet.getVariable("D"), probNet.getVariable("E"), true);
+
+		RemoveLinkEdit edition = new RemoveLinkEdit(probNet, probNet.getVariable("D"), probNet.getVariable("E"), true);
 		double score = metric.getScore(edition);
 		assertEquals(score, -259.68843349, maxError);
 	}
