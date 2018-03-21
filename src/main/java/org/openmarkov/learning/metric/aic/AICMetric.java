@@ -32,14 +32,7 @@ public class AICMetric extends EntropyMetric {
      * recalculate the dimension of all the nodes of the net every time
      * we make an edition)*/
     protected HashMap<String, Double> nodesDimensions;    
-    
-    //Constructor
-    /**
-     * After constructing the metric, we evaluate the given net.
-     * @param probNet <code>ProbNet</code> to evaluate.
-     * @param cases <code>double[][]</code> database cases.
-     * @throws openmarkov.exceptions.NotEnoughMemoryException
-     */
+
     public AICMetric() {
         super();
         nodesDimensions = new HashMap<String, Double>();
@@ -57,7 +50,6 @@ public class AICMetric extends EntropyMetric {
     /**
      * Scores the associated network.
      * @return <code>double</code> score of the net 
-     * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
     public double getScore() {
@@ -74,7 +66,6 @@ public class AICMetric extends EntropyMetric {
      * @param change <code>boolean</code> indicates whether the edition is 
      * definitive (UndoableEditHappend called this method) or not.
      * @return <code>double</code> score of the net with the given edition
-     * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
     protected double score(AddLinkEdit edition, boolean change) {
@@ -114,7 +105,6 @@ public class AICMetric extends EntropyMetric {
      * @param change <code>boolean</code> indicates whether the edition is 
      * definitive (UndoableEditHappend called this method) or not.
      * @return <code>double</code> score of the net with the given edition
-     * @throws openmarkov.exceptions.NotEnoughMemoryException
      */
     @Override
     protected double score(RemoveLinkEdit edition, boolean change)  {
@@ -150,7 +140,6 @@ public class AICMetric extends EntropyMetric {
      * @param change <code>boolean</code> indicates whether the edition is 
      * definitive (UndoableEditHappend called this method) or not.
      * @return <code>double</code> score of the net with the given edition
-     * @throws NotEnoughMemoryException
      */
     @Override
     protected double score(InvertLinkEdit edition, boolean change) {
